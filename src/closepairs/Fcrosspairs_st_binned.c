@@ -34,20 +34,21 @@ Licence : GNU Public Licence >= 2
 #define ERR_OVERFLOW 1
 
 double sqrt();
-extern bool utIsInterruptPending();
+
 
 /* this one is for inputs ordered by x (hence _st_ for space-time) */
 void Fcrosspairs_st_binned(n1, x1, y1, t1, n2, x2, y2, t2, rmax, nrout, taumin, taumax, ntout,
         counts)
      /* inputs */
-     int n1, n2;
+     mwSize n1, n2;
      double *x1, *y1, *x2, *y2, rmax, *t1, *t2, taumin, taumax;
      /* outputs */
      int nrout, ntout;
      uint64_t *counts;
 {
-  int k, i, j, jfirst; /* note points are ordered by x, not t */
-  double x1i, y1i, t1i, r2max, xfirst, dx, dy, dx2, d2, dt, dr, d, tau;
+  int i, j, jfirst; /* note points are ordered by x, not t */
+  int k;
+    double x1i, y1i, t1i, r2max, xfirst, dx, dy, dx2, d2, dt, dr, d, tau;
  
   r2max = rmax * rmax;
   dt = (taumax - taumin)/((double) ntout);
@@ -61,8 +62,8 @@ void Fcrosspairs_st_binned(n1, x1, y1, t1, n2, x2, y2, t2, rmax, nrout, taumin, 
   i = 0;
   
   for(; i < n1; i++) {
-      /* check interrupt (CTRL-C) status every 1024 pts and abort if pending */
-      if ( (!(i & 0x3ff)) && utIsInterruptPending() ) break;
+      /* check interrupt (CTRL-C) status every 1024 pts and abort if pending 
+      if ( (!(i & 0x3ff)) && utIsInterruptPending() ) break; */
       
       x1i = x1[i];
       y1i = y1[i];
@@ -70,6 +71,7 @@ void Fcrosspairs_st_binned(n1, x1, y1, t1, n2, x2, y2, t2, rmax, nrout, taumin, 
 
       /* adjust starting position jfirst */
       xfirst = x1i - rmax;
+      
       while((x2[jfirst] < xfirst) && (jfirst + 1 < n2))
         ++jfirst;
 
@@ -79,20 +81,40 @@ void Fcrosspairs_st_binned(n1, x1, y1, t1, n2, x2, y2, t2, rmax, nrout, taumin, 
         if (dx >= rmax)
           break;
 
-        tau = t2[j] - t1i;
+          tau = t2[j] - t1i;
 
-        k = floor((tau - taumin)/dt);
-        if (k >= ntout || k < 0)
-            continue;
+          //k = floor((tau - taumin)/dt);
+          //if (k >= ntout || k < 0)
+          //    continue;
 
-        dx2 = dx * dx;
+          if (!isfinite(tau) || tau < taumin || tau >= taumax)
+              continue;
+
+          double kb = floor((tau - taumin) / dt);
+
+          if (!isfinite(kb) || kb < 0.0 || kb >= (double)ntout)
+              continue;
+
+          k = (int)kb;
+
+          dx2 = dx * dx;
         /* check spatial constraint */
         dy = y2[j] - y1i;
         d2 = dx2 + dy * dy;
         if(d2 < r2max) {
           /* add this (i, j) pair to output */
-          d = sqrt(d2);
-          counts[k*nrout + ((int) (d/dr))] += 1;
+            d = sqrt(d2);
+
+            double rb = floor(d / dr);
+
+            if (!isfinite(rb) || rb < 0.0 || rb >= (double)nrout)
+                continue;
+
+            int ir = (int)rb;
+
+            counts[(mwSize)k * (mwSize)nrout + (mwSize)ir] += 1;
+
+          //counts[k*nrout + ((int) (d/dr))] += 1;
         }
       }
   }
@@ -108,7 +130,8 @@ void Fcrosspairs_ts_binned(n1, x1, y1, t1, n2, x2, y2, t2, rmax, nrout, taumin, 
      int nrout, ntout;
      uint64_t *counts;
 {
-  int k, i, j, jfirst; /* note points are ordered by t */
+  mwSize i, j, jfirst; /* note points are ordered by t */
+    int k;
   double x1i, y1i, t1i, r2max, tfirst, dx, dy, dx2, d2, dt, dr, d, tau;
  
   r2max = rmax * rmax;
@@ -123,8 +146,8 @@ void Fcrosspairs_ts_binned(n1, x1, y1, t1, n2, x2, y2, t2, rmax, nrout, taumin, 
   i = 0;
   
   for(; i < n1; i++) {
-      /* check interrupt (CTRL-C) status every 1024 pts and abort if pending */
-      if ( (!(i & 0x3ff)) && utIsInterruptPending() ) break;
+      /* check interrupt (CTRL-C) status every 1024 pts and abort if pending 
+      if ( (!(i & 0x3ff)) && utIsInterruptPending() ) break; */
       
       x1i = x1[i];
       y1i = y1[i];
@@ -143,6 +166,26 @@ void Fcrosspairs_ts_binned(n1, x1, y1, t1, n2, x2, y2, t2, rmax, nrout, taumin, 
 
         dx = x2[j] - x1i;
 
+        /* should protect against overwriting memory allocation. 
+        remove 3 lines below if causing problems */
+        //  k = (int) ((tau - taumin)/dt);
+        //  if (k < 0 || k >= ntout)
+        //      continue;
+        
+          /* updated 11.2.2026 by SLV in attempt to fix crashing issue */
+          if (!isfinite(tau) || tau < taumin || tau >= taumax)
+              continue;
+
+          double kb = floor((tau - taumin) / dt);
+
+          if (!isfinite(kb) || kb < 0.0 || kb >= (double)ntout)
+              continue;
+
+          k = (int)kb;
+
+
+
+
         /* check spatial constraint */
         if (dx < rmax) {
           dx2 = dx * dx;
@@ -151,9 +194,18 @@ void Fcrosspairs_ts_binned(n1, x1, y1, t1, n2, x2, y2, t2, rmax, nrout, taumin, 
           if(d2 < r2max) {
             /* add this (i, j) pair to output */
             d = sqrt(d2);
-            k = floor((tau - taumin)/dt);
+            //k = floor((tau - taumin)/dt);
 
-            counts[k*nrout + ((int) (d/dr))] += 1;
+            double rb = floor(d / dr);
+
+            if (!isfinite(rb) || rb < 0.0 || rb >= (double)nrout)
+                continue;
+
+            int ir = (int)rb;
+
+            counts[(mwSize)k * (mwSize)nrout + (mwSize)ir] += 1;
+
+            //counts[k*nrout + ((int) (d/dr))] += 1;
           }
         }  
       }
@@ -204,20 +256,26 @@ void mexFunction(int nlhs, mxArray* plhs[], int nrhs, const mxArray* prhs[])
 
     rmax = mxGetScalar(prhs[6]);
 
-    tmp = (int *) mxGetPr(prhs[7]);
-    nrout = *tmp;
+    //tmp = (int *) mxGetPr(prhs[7]);
+    //nrout = *tmp;
+    nrout  = (int)mxGetScalar(prhs[7]);
     
     taumin = mxGetScalar(prhs[8]);
     taumax = mxGetScalar(prhs[9]);
 
-    tmp = (int *) mxGetPr(prhs[10]);
-    ntout = *tmp;
-    tmp = (int *) mxGetPr(prhs[11]);
-    sortbyt = *tmp;
+    //tmp = (int *) mxGetPr(prhs[10]);
+    //ntout = *tmp;
+    //tmp = (int *) mxGetPr(prhs[11]);
+    //sortbyt = *tmp;
+    ntout  = (int)mxGetScalar(prhs[10]);
+    sortbyt = (int)mxGetScalar(prhs[11]);
 
     plhs[0] = mxCreateNumericMatrix(nrout, ntout, mxUINT64_CLASS, mxREAL);
 
-    counts = (uint64_t *) mxGetPr(plhs[0]);
+    //counts = (uint64_t *) mxGetPr(plhs[0]);
+    counts = (uint64_t *)mxGetData(plhs[0]);
+
+    
 
     if (sortbyt) {
         Fcrosspairs_ts_binned(n1, x1, y1, t1, n2, x2, y2, t2,

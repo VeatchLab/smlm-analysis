@@ -118,7 +118,7 @@ g_diff_norm = g_diff./g_diff(1, :);
 startpoint = [1 params.SigmaStartpoint];
 fitpts = r<100;
 for i=1:size(g_diff_norm, 2)
-    F = fit(r(fitpts)', g_diff_norm(fitpts, i), 'A*exp(-x.^2/4/s^2)', 'startpoint', startpoint, 'lower', [0 5]);
+    F = fit(r(fitpts)', g_diff_norm(fitpts, i), 'A*exp(-x.^2/4/s^2)', 'startpoint', startpoint, 'lower', [0 2]);
     s(i) = F.s;
     ci = diff(confint(F, .68));
     

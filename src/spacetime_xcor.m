@@ -56,16 +56,16 @@ end
 
     % check that the points are in the spatial window
     ind = spacewin_isinside(x1,y1,spacewin) & timewin_isinside(t1,timewin);
-    if sum(ind) < numel(ind)
-        fprintf(['spacetime_xcor: removing %d points (%.0f %%) that were ',...
-            'outside of the ROI\n'], numel(ind) - sum(ind), (1 - sum(ind)/numel(ind))*100);
-    end
+    %if sum(ind) < .9*numel(ind)
+    %    fprintf(['spacetime_xcor: removing %d points (%.0f %%) that were ',...
+    %        'outside of the ROI\n'], numel(ind) - sum(ind), (1 - sum(ind)/numel(ind))*100);
+    %end
     x1 = x1(ind); y1 = y1(ind); t1 = t1(ind);
     ind = spacewin_isinside(x2,y2,spacewin) & timewin_isinside(t2,timewin);
-    if sum(ind) < numel(ind)
-        fprintf(['spacetime_xcor: removing %d points (%.0f %%) that were ',...
-            'outside of the ROI\n'], numel(ind) - sum(ind), (1 - sum(ind)/numel(ind))*100);
-    end
+    %if sum(ind) < .9*numel(ind)
+    %    fprintf(['spacetime_xcor: removing %d points (%.0f %%) that were ',...
+    %        'outside of the ROI\n'], numel(ind) - sum(ind), (1 - sum(ind)/numel(ind))*100);
+    %end
     x2 = x2(ind); y2 = y2(ind); t2 = t2(ind);
 
     % Check that r and tau satisfy restrictions
@@ -132,16 +132,29 @@ end
     basic_normalization = duration_excluding_gaps*area*density1*density2*area_per_rbin*time_per_tbin;
     
     % edge corrections: space first, then time
+    % fprintf('%s | Starting spatial edge correction\n', ...
+    % char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
+
     edge_cor = spatial_edge_correction(spacewin, r);
 
+    % fprintf('%s |  spatial edge correction finished\n', ...
+    % char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
+   
+
     how = lower(NmVal.How);
+    % fprintf('%s | Starting time edge correction\n', ...
+    % char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
+
     if strcmp(how, 'uniform')
-        time_edge_cor = time_edge_correction_unif(taubinedges, timevec);
+        time_edge_cor = time_edge_correction_unif(taubinedges, timewin);
     elseif strcmp(how, 'actual')
         time_edge_cor = time_edge_correction_density_cross(t1,t2,taubinedges,timewin);
     else
         error('invalid time edge correction method supplied')
     end
+
+    %    fprintf('%s |  time edge correction finished\n', ...
+    % char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
     
     % Norm is the normalization that turns N into an edge-corrected correlation function
     Norm = basic_normalization.*time_edge_cor.*edge_cor;

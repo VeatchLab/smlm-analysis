@@ -25,9 +25,13 @@ switch W.type
     case 'polygon'
         ind = inpolygon(x,y,W.x, W.y);
     case 'polyshape'
-        [interior, onedge] = isinterior(W.p, x,y);
-        ind = interior | onedge;
-        ind = reshape(ind,size(x));
+        if numel(x)
+            [interior, onedge] = isinterior(W.p, x,y);
+            ind = interior | onedge;
+            ind = reshape(ind,size(x));
+        else
+            ind = [];
+        end
     case 'image'
         [r,c] = W.ref.worldToSubscript(x,y);
         i1 = ~isnan(r) & ~isnan(c);

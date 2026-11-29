@@ -151,7 +151,7 @@ if params.Bootstrap
         dg = gi(:,1:end-1) - gi(:,end);
         dg_norm = dg ./ dg(1,:);
         for j=1:size(dg_norm, 2)
-            F = fit(r(fitpts)', dg_norm(fitpts, j), 'A*exp(-x.^2/4/s^2)', 'startpoint', startpoint, 'lower', [0 5]);
+            F = fit(r(fitpts)', dg_norm(fitpts, j), 'A*exp(-x.^2/4/s^2)', 'startpoint', startpoint, 'lower', [0 sigma_lower_bound]);
             s_resamp(i,j) = F.s;
         end
         fprintf('%d ',i);

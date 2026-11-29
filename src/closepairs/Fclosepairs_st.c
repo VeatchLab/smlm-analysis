@@ -62,7 +62,7 @@ void Fclosepairs_ts(n, x, y, t, rmax, taumin, taumax, noutmax,
   
   for(; i < n; i++) {
       /* check interrupt (CTRL-C) status every 1024 pts and abort if pending */
-      if ( (!(i & 0x3ff)) && utIsInterruptPending() ) break;
+      //if ( (!(i & 0x3ff)) && utIsInterruptPending() ) break;
       
       xi = x[i];
       yi = y[i];
@@ -134,7 +134,7 @@ void Fclosepairs_st(n, x, y, t, rmax, taumin, taumax, noutmax,
   
   for(; i < n; i++) {
       /* check interrupt (CTRL-C) status every 1024 pts and abort if pending */
-      if ( (!(i & 0x3ff)) && utIsInterruptPending() ) break;
+      //if ( (!(i & 0x3ff)) && utIsInterruptPending() ) break;
       
       xi = x[i];
       yi = y[i];

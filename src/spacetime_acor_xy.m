@@ -115,7 +115,7 @@ end
 
     how = lower(NmVal.How);
     if strcmp(how, 'uniform')
-        time_edge_cor = time_edge_correction_unif(taubinedges, timevec);
+        time_edge_cor = time_edge_correction_unif(taubinedges, timewin);
     elseif strcmp(how, 'actual')
         time_edge_cor = time_edge_correction_density(t,taubinedges,timewin);
     else

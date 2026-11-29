@@ -14,6 +14,9 @@
 function [counts] = crosspairs_st_binned(x1, y1, t1, x2, y2, t2, ...
         rmax, nrout, taumin, taumax, ntout)
 
+% fprintf('%s | Before sorting\n', ...
+%     char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
+
 ind = sortbywhich(x1,y1,rmax,t1,taumin,taumax);
 switch ind
     case 1
@@ -53,8 +56,14 @@ switch ind
         sortbyt = uint64(1);
 end
 
+% fprintf('%s | Before MEX\n', ...
+%     char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 [counts] = Fcrosspairs_st_binned(x1,y1,t1, x2, y2, t2,...
                                     rmax, uint64(nrout), taumin, taumax, uint64(ntout),sortbyt);
+% 
+% fprintf('%s | MEX returned\n', ...
+%     char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 counts = double(counts);
+%fprintf('Conversion to double finished\n');

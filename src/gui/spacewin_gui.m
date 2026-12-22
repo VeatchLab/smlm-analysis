@@ -69,7 +69,9 @@ handles.ax = ax;
 % Show the data
 handles.data = data;
 if isempty(params.Ref)
-    handles.ref = default_iref([data(1).x(:),data(1).y(:)],params.PixelSize);
+    % image extent from all channels (channel 1 alone can be nearly empty)
+    allxy = arrayfun(@(d) [d.x(:), d.y(:)], data, 'UniformOutput', false);
+    handles.ref = default_iref(vertcat(allxy{:}),params.PixelSize);
 else
     handles.ref = params.Ref;
     params.PixelSize = params.Ref.PixelExtentInWorldX;
@@ -114,9 +116,9 @@ handles.channel_menu = uicontrol(handles.lpanel, 'Style', 'popupmenu',...
 handles.timerange_label = uicontrol(handles.lpanel, 'Style', 'text', ...
     'String', 'time range (min)');
 handles.timerange_min = uicontrol(handles.lpanel, 'Style', 'edit',...
-    'String',num2str(min(data(1).t)/60, 2),'Callback', @updateimage);
+    'String',num2str(min(cell2mat(arrayfun(@(d) d.t(:), data(:), 'UniformOutput', false)))/60, 2),'Callback', @updateimage);
 handles.timerange_max = uicontrol(handles.lpanel, 'Style', 'edit',...
-    'String',num2str(max(data(1).t)/60, 2),'Callback', @updateimage);
+    'String',num2str(max(cell2mat(arrayfun(@(d) d.t(:), data(:), 'UniformOutput', false)))/60, 2),'Callback', @updateimage);
 
 handles.lpanel_uic_list = {'addbtn', 'rmbtn', 'break', 'type_label',...
     'type_menu', 'cmax_label', 'cmax_edit', 'channel_label',...

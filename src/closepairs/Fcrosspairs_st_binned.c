@@ -40,7 +40,7 @@ double sqrt();
 void Fcrosspairs_st_binned(n1, x1, y1, t1, n2, x2, y2, t2, rmax, nrout, taumin, taumax, ntout,
         counts)
      /* inputs */
-     mwSize n1, n2;
+     int n1, n2;   /* int, as passed by mexFunction (K&R definition, no prototype; mwSize read garbage upper bits on win64) */
      double *x1, *y1, *x2, *y2, rmax, *t1, *t2, taumin, taumax;
      /* outputs */
      int nrout, ntout;
